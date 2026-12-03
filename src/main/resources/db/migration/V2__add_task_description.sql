@@ -1,0 +1,2 @@
+ALTER TABLE task
+ADD COLUMN description VARCHAR(500);
