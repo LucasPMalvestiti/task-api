@@ -111,6 +111,71 @@ public class TaskControllerTest {
     }
 
     @Test
+    void shouldUpdateTaskStatusWithValidRequest() throws Exception {
+        Task task = taskRepository.save(new Task("Study Java"));
+        mockMvc.perform(patch("/tasks/{id}/completion", task.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "completed": true
+                        }
+                        """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(task.getId()))
+                .andExpect(jsonPath("$.completed").value(true));
+    }
+
+    @Test
+    void shouldUpdateStatusOfNonExistentTask() throws Exception {
+        mockMvc.perform(patch("/tasks/{id}/completion", 999L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {
+                            "completed": true
+                        }
+                        """))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldUpdateTaskStatusWithBlankStatus() throws Exception {
+        Task task = taskRepository.save(new Task("Study Java"));
+        mockMvc.perform(patch("/tasks/{id}/completion", task.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldUpdateTaskStatusWithNullStatus() throws Exception {
+        Task task = taskRepository.save(new Task("Study Java"));
+        mockMvc.perform(patch("/tasks/{id}/completion", task.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {
+                            "completed": null
+                        }
+                        """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldUpdateTaskStatusToIncomplete() throws Exception {
+        Task task = taskRepository.save(new Task("Study Java"));
+        task.setCompleted(true);
+        mockMvc.perform(patch("/tasks/{id}/completion", task.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {
+                            "completed": false
+                        }
+                        """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(task.getId()))
+                .andExpect(jsonPath("$.completed").value(false));
+    }
+
+    @Test
     void shouldReturnNotFoundWhenUpdatingUnknownTask() throws Exception {
         mockMvc.perform(patch("/tasks/{id}", 999999)
                         .contentType(MediaType.APPLICATION_JSON)

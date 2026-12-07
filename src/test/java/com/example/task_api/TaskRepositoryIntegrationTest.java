@@ -2,6 +2,8 @@ package com.example.task_api;
 
 import com.example.task_api.data.Task;
 import com.example.task_api.repositories.TaskRepository;
+import com.example.task_api.services.TaskService;
+
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
@@ -18,6 +20,9 @@ public class TaskRepositoryIntegrationTest {
 
     @Autowired
     private TaskRepository taskRepository;
+
+    @Autowired
+    private TaskService taskService;
 
     @Autowired
     private EntityManager entityManager;
@@ -57,6 +62,18 @@ public class TaskRepositoryIntegrationTest {
         Optional<Task> updatedTask = taskRepository.findById(task.getId());
         assertTrue(updatedTask.isPresent());
         assertEquals("Learn Spring Boot", updatedTask.get().getTitle());
+    }
+
+    @Test
+    void shouldPersistTaskCompletionStatusUpdate() {
+        Task task = taskRepository.save(new Task("Study Java"));
+        assertFalse(task.isCompleted());
+        taskService.updateTaskStatus(task.getId(), true);
+        entityManager.flush();
+        entityManager.clear();
+        Optional<Task> updatedTask = taskRepository.findById(task.getId());
+        assertTrue(updatedTask.isPresent());
+        assertTrue(updatedTask.get().isCompleted());
     }
 
     @Test

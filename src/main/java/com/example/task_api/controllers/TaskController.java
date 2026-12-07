@@ -3,9 +3,12 @@ package com.example.task_api.controllers;
 import com.example.task_api.dto.CreateTaskRequest;
 import com.example.task_api.data.Task;
 import com.example.task_api.dto.TaskResponse;
+import com.example.task_api.dto.UpdateTaskStatusRequest;
 import com.example.task_api.services.TaskService;
 import com.example.task_api.dto.UpdateTaskRequest;
+
 import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -41,8 +44,20 @@ public class TaskController {
     }
 
     @PatchMapping("/tasks/{id}")
-    public ResponseEntity<TaskResponse> updateTask(@PathVariable long id, @Valid @RequestBody UpdateTaskRequest request) {
+    public ResponseEntity<TaskResponse> updateTask(
+            @PathVariable long id,
+            @Valid @RequestBody UpdateTaskRequest request) {
         return taskService.updateTaskTitle(id, request.getTitle())
+                .map(this::toResponse)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @PatchMapping("/tasks/{id}/completion")
+    public ResponseEntity<TaskResponse> updateTaskStatus(
+            @PathVariable long id,
+            @Valid @RequestBody UpdateTaskStatusRequest request) {
+        return taskService.updateTaskStatus(id, request.getCompleted())
                 .map(this::toResponse)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());

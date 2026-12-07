@@ -3,6 +3,7 @@ package com.example.task_api;
 import com.example.task_api.data.Task;
 import com.example.task_api.repositories.TaskRepository;
 import com.example.task_api.services.TaskService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -126,6 +127,46 @@ public class TaskServiceTest {
         assertThrows(IllegalArgumentException.class, () -> taskService.updateTaskTitle(1, "  "));
         assertThrows(IllegalArgumentException.class, () -> taskService.updateTaskTitle(1, null));
         verifyNoInteractions(taskRepository);
+    }
+
+    @Test
+    void shouldUpdateTaskStatusSuccessfully() {
+        Task task = new Task("Study Java");
+        when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
+        assertFalse(task.isCompleted());
+
+        Optional<Task> updatedTask = taskService.updateTaskStatus(1L, true);
+
+        assertTrue(updatedTask.isPresent());
+        assertTrue(updatedTask.get().isCompleted());
+        verify(taskRepository).findById(1L);
+    }
+
+    @Test
+    void shouldUpdateTaskStatusWithUnknownId() {
+        when(taskRepository.findById(999L)).thenReturn(Optional.empty());
+
+        Optional<Task> updatedTask = taskService.updateTaskStatus(999L, true);
+
+        assertFalse(updatedTask.isPresent());
+        verify(taskRepository).findById(999L);
+    }
+
+    @Test
+    void shouldUpdateTaskWithNullStatus() {
+        assertThrows(IllegalArgumentException.class, () -> taskService.updateTaskStatus(1, null));
+        verifyNoInteractions(taskRepository);
+    }
+
+    @Test
+    void shouldUpdateTaskAlreadyCompletedTask() {
+        Task task = new Task("Study Java");
+        task.setCompleted(true);
+        when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
+
+        Optional<Task> updatedTask = taskService.updateTaskStatus(1L, true);
+        assertTrue(updatedTask.isPresent());
+        assertTrue(updatedTask.get().isCompleted());
     }
 
     @Test
