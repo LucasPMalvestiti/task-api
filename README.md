@@ -92,11 +92,9 @@ The application runs on port `8080` by default, while PostgreSQL is exposed on `
 ### 1. Clone the repository
 
 ```bash
-git clone <REPOSITORY_URL>
+git clone https://github.com/LucasPMalvestiti/task-api.git
 cd task-api
 ```
-
-Replace `<REPOSITORY_URL>` with the GitHub repository URL after publication.
 
 ### 2. Configure environment variables
 
